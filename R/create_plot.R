@@ -325,7 +325,7 @@ create_plot.formula <- function(x, data, ...) {
       termlabels = c(all.vars(x)[-1], error_vars),
       response = all.vars(x)[1])
 
-    dat <- model.frame(formula = x, data = data)
+    dat <- model.frame(formula = new_formula, data = data)
   }
 
   y_var <- rlang::sym(names(dat)[1])
@@ -333,7 +333,3 @@ create_plot.formula <- function(x, data, ...) {
 
   create_plot(dat, x_var = !!x_var, y_var = !!y_var, ...)
 }
-
-
-
-
