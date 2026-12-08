@@ -295,6 +295,8 @@ diff_sd <- sd(difference_scores, na.rm = TRUE)
 
 
 create_plot.formula <- function(x, data, ...) {
+  ellipsis <- rlang::enexprs(...)
+  error_vars <- c(all.vars(ellipsis$xmin), all.vars(ellipsis$xmax), all.vars(ellipsis$ymin), all.vars(ellipsis$ymax))
   barterms <- reformulas::findbars(x)
   if(length(barterms) > 1L) {
     stop("Only allows one random effect term")
@@ -305,25 +307,33 @@ create_plot.formula <- function(x, data, ...) {
     fixed_formula <- reformulas::nobars(x)
 
     new_formula <- reformulate(
-      termlabels = c(all.vars(fixed_formula)[-1], id),
+      termlabels = c(all.vars(fixed_formula)[-1], id, error_vars),
       response = all.vars(fixed_formula)[1]
     )
 
     dat <- model.frame(formula = new_formula, data = data)
-
     dat <- tidyr::pivot_wider(
       dat,
       names_from = id,
-      values_from = all.vars(fixed_formula)[-1]
+      values_from = c(all.vars(fixed_formula)[-1], error_vars)
     )
 
     y_var <- rlang::sym(names(dat)[3])
   } else {
+
+    new_formula <- reformulate(
+      termlabels = c(all.vars(x)[-1], error_vars),
+      response = all.vars(x)[1])
+
     dat <- model.frame(formula = x, data = data)
   }
 
   y_var <- rlang::sym(names(dat)[1])
   x_var <- rlang::sym(names(dat)[2])
-  
+
   create_plot(dat, x_var = !!x_var, y_var = !!y_var, ...)
 }
+
+
+
+
